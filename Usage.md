@@ -33,6 +33,11 @@ Press **⌘K** (Ctrl-K) anywhere to open a search palette over your bots and pag
 
 ![Command palette](https://raw.githubusercontent.com/wiki/aquariusnetwork9/Aquarius-Bot-Manager/command-palette.png)
 
+### Automation
+The **Automation** page runs jobs on the controller every ~30 s. Add a **time schedule** — cron (`0 4 * * *`), `every:2h`, or `daily:04:00` — or an **on-crash watchdog** that auto-restarts a crashed bot up to *N* times (with a cooldown). Each job targets one bot or **all**, on **this box, a specific connected box, or all boxes**, with actions restart / start / stop / send-a-command (e.g. `fly resupplyspares`). Toggle jobs on/off, **Run now**, and optionally ping a **Discord webhook** when a job runs or fails or the watchdog fires. Jobs are stored in `settings.schedules` and are included in config backup/restore.
+
+![Automation page](https://raw.githubusercontent.com/wiki/aquariusnetwork9/Aquarius-Bot-Manager/automation.png)
+
 ![Deploy a proxy modal](https://raw.githubusercontent.com/wiki/aquariusnetwork9/Aquarius-Bot-Manager/deploy.png)
 *🚀 Deploy stands up a brand-new AquariusProxy / ZenithProxy / custom-fork bot — name it, set memory/CPU caps, and the launcher self-bootstraps Java and the jar.*
 
