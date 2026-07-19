@@ -2,7 +2,88 @@
 
 Release history for Aquarius Bot Manager. Downloads are on the [Releases page](https://github.com/aquariusnetwork9/Aquarius-Bot-Manager/releases); the version is also shown in the dashboard header and via `abm --version`.
 
-## v3.20.0 — *latest*
+## v4.0.0 — *latest*
+
+Consolidates everything below since v3.21.1 (most of it previously unreleased) plus a new
+notification system that makes Discord fully optional, not just "no longer required."
+
+- **🔔 My Notifications — per-person alert routing.** A new dashboard page where each person
+  (owner, a named user, or a guest share link) picks exactly which bot + event *they* personally
+  want, delivered to **one personal ntfy topic** generated the first time they open the page —
+  scan its QR once, everything opted into afterward shows up on the same subscription. This is
+  **server-side filtering**, not a shared firehose: the manager relays each bot's raw events and
+  only forwards a copy to people who opted in to that specific bot + event, so two people on the
+  same fleet can have entirely different alert sets on entirely different phones. Access
+  revocation is automatic (pull someone's bot access and their personal alerts for it stop on the
+  next event, no cleanup step) and admins get a direct **🔕 Mute** button on top of that. Server
+  and Topic show as separate copyable fields (plus a tap-to-open `ntfy://` deep link) so a manual
+  subscription can't end up broken by pasting the combined link into the wrong field. Alerts are
+  tagged with the bot's **in-game name**, not just its ABM instance name. A paced send queue with
+  429 retry smooths bursty sends instead of dropping them. See **[[Notifications#my-notifications]]**.
+- **Per-bot event catalog: 4 → 22 events.** New categories — **combat/safety** (attacked, death,
+  health-auto-disconnect, totem popped, out of totems, out of food), **proxy security** (blocked
+  whitelist/blacklist attempts), **queue** (fully online, priority status, warnings), **account**
+  (Microsoft device-code login), **proxy access** (client/spectator connect-disconnect on *your*
+  proxy), **maintenance** (update available, plugin load failure) — near-Discord-parity for
+  everything event-bus-driven. The 18 new events default off; the original 4 keep defaulting on.
+  Requires AquariusProxy 5.13.2+ for the new categories.
+- **Self-hosted ntfy support.** Every ntfy config (fleet topic, per-bot topics, personal topics)
+  points at any server via one setting. Documented recipe: native apt/systemd install, the
+  `server.yml` settings worth changing, fronting it with a Cloudflare Tunnel or Tailscale Funnel
+  (no domain needed), and a real gotcha found setting this up live — Cloudflare hard-blocks
+  Python's default `urllib` User-Agent (error 1010) behind a tunnel; ABM's sends now set an
+  explicit one. Removes ntfy.sh's rate limit (60 request burst, ~1/5s replenish) for a busy fleet.
+  See **[[Notifications#self-hosting-ntfy]]**.
+- **Theme-aware `<select>` styling, platform-wide.** Native dropdowns everywhere now follow the
+  active theme instead of falling back to browser-default (often white) chrome on dark presets.
+- **Push notifications via ntfy, replacing Discord as the required alerting path** (the foundation
+  this release builds on). A **Settings → Notifications** tab: a generated, per-box ntfy topic (no
+  account needed — scan the QR or paste the topic into the app), per-event priority/tags for jobs,
+  watchdog restarts, and a bot's process going offline/coming back, and an optional **Apprise**
+  fanout (Telegram/Pushover/Slack/etc — installs on demand, never a hard dependency). The existing
+  Discord webhook still works, filed under "Legacy" — a real error message instead of a raw
+  traceback when `pip` is missing, auto-install of `python3-pip` via System actions, and a PEP 668
+  externally-managed-environment workaround for installing Apprise all shipped as follow-ups.
+- **Bots now notify on process offline/online even without a watchdog job configured.**
+  Previously, crash detection only fired with an `on_crash` watchdog job for that specific bot —
+  the scheduler now diffs every instance's status each tick and fires regardless.
+- **AquariusProxy's own alerts (visual range, MC connect/disconnect) go straight to ntfy too**, no
+  Discord required — bot's **Config** tab under Notifications. Requires AquariusProxy 5.12.3+.
+- **The Graphite box chip is a real switcher, not just a shortcut to the Boxes panel.** An in-place
+  dropdown — current box + every linked box with a live online/offline dot — replaces jumping
+  straight to the full Boxes modal, with the modal demoted to a **🖥 Fleet…** entry at the bottom.
+  The Client theme's pill switcher shares the same logic. See **[[Multi-VPS Controller]]**.
+- **No more dead-end "Open" buttons.** An offline box now reconnects its tunnel first and only
+  switches once that succeeds. The controller's own row in the Boxes panel gets a working **Open**
+  too, so there's always a way back to it.
+- **Fix: the box switcher wasn't actually hidden from guests/non-admin users** in the Graphite
+  sidebar — the chip and nav link rendered for everyone (requests still 403'd server-side, but the
+  controls shouldn't have been visible at all). Now `owner-only`-gated in the sidebar.
+- **Fix: the manager's self-update could silently fail to restart.** `abm selfupdate` reported
+  success even when passwordless-sudo restart wasn't configured, leaving the old code running with
+  no indication anything was wrong. Now checks sudo access first and reports a clear error.
+- **New wiki page: [[Custom Domain]]** — wiring one address to your whole fleet via a Cloudflare
+  Tunnel.
+- Copy pass across Settings, Automation, the README, and the wiki making explicit that Discord is
+  now a fully optional legacy fallback — nothing in the notification system depends on it.
+
+## v3.21.1
+
+- **Client theme (beta) — a tab-based dashboard layout, opt-in.** A second visual theme alongside today's dashboard (now labeled **Graphite**). Pick it in **Settings → Appearance**: a top tab bar (Dashboard / Fleet / Activity / Automation) replaces the sidebar, the rest of the toolbar collapses into a **⋯ overflow menu**, and a themed **box switcher** appears next to the brand for owners/admins managing more than one box. The Console tab gets its own visual style under Client — **Threaded Log**, **Message Feed** (Discord-like grouping), or **Status Deck** — picked from the same Appearance panel, rendered over the same real console output (best-effort line classification: a misclassified line only changes which visual lane it lands in, never the text). Accent color, font pairing, and background image are shared between both themes. Defaults to **Graphite** on every box — nothing changes until you switch it on. The 48-module Control Surface keeps its existing v1/v2/v3 styles for now; a matching Client style is a fast-follow.
+- **Appearance settings now propagate across the fleet.** Saving a theme/layout change on the controller pushes it to every registered node in the background, so the whole fleet renders the same look instead of each box needing to be set individually.
+
+## v3.21.0
+
+- **The Console tab now renders color and clickable links.** The live console tail was plain text — colored log output came through as raw ANSI escape junk (or got silently stripped), and URLs were inert. Color/bold formatting now renders as it would in a real terminal, and `http(s)://` links are clickable (opens in a new tab). Applies to both the bot drawer's Console tab and the Telemetry page's mini console. Log text is HTML-escaped before any of this runs, so console content — which includes live, untrusted 2b2t chat — can't inject markup.
+- **You can now send a bare Enter.** The console command bar silently refused to send an empty line, so there was no way to accept a bracketed default in an interactive prompt (e.g. a launcher's first-run setup wizard asking for a port) the way you can in a real terminal. An empty box + Enter/Send now sends a plain Enter keypress.
+- **"⟲ Re-run installer" button in the Console tab.** For when a bot's first-run setup wizard got answered wrong or was interrupted: backs up `config.json` (timestamped, in the bot's own folder) and restarts the bot so the wizard runs again. The Minecraft account (`mc_auth_cache.json`) and the jar are left untouched. Owner-only, confirmation required.
+
+## v3.20.1
+
+- **Spatial map: per-bot "explored chunks" recorder.** The fullscreen map now records a persistent, Xaero-style trail of everywhere a bot has actually rendered — polling the bot's existing `/viewer/map.png`, composited into a per-bot 512px tile pyramid on disk (void stays unrecorded). A **record** toggle gates new writes; playback always shows what's already saved, so switching it off just stops growing the trail. Right-click the map for **Go here / Copy coords / Add waypoint / Measure**, and waypoints persist per bot. No bot/jar changes — everything lives ABM-side. Needs `python3-pil` (installed automatically by `install.sh`; a missing Pillow just makes the recorder a no-op).
+- **Users & share links can now grant access to bots on other nodes.** The bot picker in the Users and Share-link modals only ever listed bots on the local box, so there was no way to check a remote node's bot as an explicit per-user or per-share target — even though the "@node" label was already supported. It now pulls the full fleet (controller + every registered node) the same way the Fleet view does, so remote bots show up as `name @node` and can be picked directly. "All bots" is unchanged and still covers local bots only.
+
+## v3.20.0
 
 - **The item-list pickers are now live and editable.** The populated chip + dropdown pickers on **Action Limiter** (illegal items), **Auto Eat** (food list), **Auto Miner** (ore targets), and **Auto Drop** (drop list) were a read-only mockup — the "+ add item" dropdown did nothing. They now bind to the bot's **real config field**: each shows the bot's actual list and **adding/removing an item persists immediately** to the running bot (gated by the per-module **config** permission; read-only without it). Requires **AquariusProxy 5.12.2+** — its `/control/config` op API now handles string **Set** fields (`itemsBlacklist`, `foods`) and list **remove-by-value**, which it previously couldn't edit at all. Older bots / unmapped fields stay read-only.
 
