@@ -2,7 +2,135 @@
 
 Release history for Aquarius Bot Manager. Downloads are on the [Releases page](https://github.com/aquariusnetwork9/Aquarius-Bot-Manager/releases); the version is also shown in the dashboard header and via `abm --version`.
 
-## v4.0.0 — *latest*
+## v4.0.15 — *latest*
+
+- **Runs natively on Windows, with no command line.** Double-click `Start Aquarius Bot Manager.bat`, click **Yes** once, and everything else happens in your browser. The first start downloads a private Python and Java into the manager's folder, then opens the dashboard and the setup wizard, where you create your login and can turn on **start at boot** (a Windows scheduled task). Bots run as background processes instead of tmux sessions. Stop types the bot's own `shutdown` command first, a crashed bot shows as **crashed**, and per-bot memory caps use Windows Job Objects (CPU caps are Linux only). Linux installs work as before.
+- **Linux no longer needs psutil.** Port checks and deploys work on a stdlib-only Python again, as the README promises; the installer now adds `python3-psutil` anyway for the full socket and process view.
+- **Sort and filter the bots on the dashboard.** A bar above the cards has a search box (name, account, software version), one **Filter** menu and a **Sort** menu. In Filter, tick any mix of status, connection (in game, in queue, reconnecting, restarting, offline), proxy software, route (direct, through a proxy, failing or flaky, not measured), autostart and account. Ticks in the same group add bots; ticks in different groups narrow them down. Each option shows how many bots it would match. Sort by status, queue position, ping, name, account, software, CPU, memory or autostart, and reverse it with the arrow. Bots with no value for the sort always go last. Your choice is saved in your browser, and **✕ Clear** goes back to the default.
+- **Card colours show each bot's state.** The bar on the left of each card is green in game, yellow in queue, orange reconnecting, red offline or crashed, and grey when stopped or no account is signed in.
+- **The instance count stays at the top.** "25 instances · 24 running ● live" now sits in the header, so it doesn't scroll away.
+- **Live viewer inventory: equip armor, right-click menu, glint and trims.** In the Control tab, click a piece of armor (or an elytra) to put it on, and click a worn piece to take it off. Right-click any item for more: equip, put in or swap into the offhand, hold a hotbar slot, drop one, or drop the whole stack (asks first). It needs control turned on for the bot.
+  - Enchanted items shine with the real moving enchantment glint, and so do items that always shine, like enchanted golden apples, enchanted books and bottles o' enchanting.
+  - Armor trims show in the trim's material colour. This needs the bot's proxy to send trim data (AquariusProxy with the viewer trim update).
+  - Fixed: the enchanted golden apple, compass, clock, crossbow and a few other items showed an empty slot.
+- **Console autocomplete.** The bot console and the live viewer's command box suggest command names and aliases as you type, then each next word from the command's usage (for example `inventory` → `drop` → `stack`). Tab completes, ↑↓ choose, Esc closes. It needs the bot's viewer to be on, since that is where the command list comes from.
+
+- **Textured 3D view of what the bot sees.** The POV tab now shows the bot's surroundings with real Minecraft block textures, as if you were logged in yourself. It needs a bot on AquariusProxy with the `/viewer/blocks` feed; other bots keep the old basic view.
+  - 1st person, 3rd person and a free orbit camera (drag to turn, scroll to zoom). The camera stops at walls instead of going inside them. **⛶** opens it full screen in a new tab.
+  - Mobs have their real models and skins: piglins, zombies, skeletons, creepers, endermen, spiders, farm animals, villagers, iron golems, ghasts, blazes, slimes and more. They show the armor and items they hold.
+  - The bot and other players wear their own skins, armor, elytra and held items. For older proxies, the bot's skin comes from Mojang and its gear from the inventory feed.
+  - Dropped items spin on the ground, XP orbs glow by size, and arrows, pearls and other projectiles fly. Chests, ender chests, shulker boxes, beds, signs and item frames are drawn too.
+  - The block and item textures are baked once from your own 1.21.4 client jar with `mcassets_build.py` and are only served to logged-in users. Player skins are fetched once and cached.
+- **Fleet status for the Discord status board.** New read-only `GET /api/bot/fleet` lists every bot's process state, in-game or queue position, prio flag, account and Discord channel.
+- **Queue positions stay current for bots that don't log chat, without touching their console.** ABM reads the position from the bot's own server-list entry (the same "In Queue [pos / total]" line a player sees in the multiplayer screen). It no longer types `status` into the console. Bots with "log pings" on show one short ping line each time, so ABM asks those only every 5 minutes; with it off, every 30 seconds.
+- **Users can change everything about their own look.** The 🎨 Appearance window for users and share links now has the layout choices too: Graphite or Client, the sidebar style (off, icon rail, full or command center), left or right, and the console style. It keeps the theme, accent, font, text size and background.
+  - Users now see the same card layout as the owner by default: the sidebar with a full-width card grid, instead of one narrow column.
+  - **Reset to default** goes back to a snapshot of the owner's look. The first snapshot is taken automatically. The owner can take a new one with **Use my saved look as the default** in Settings → Appearance. Changing the owner's own look doesn't change other people's default until then.
+  - The sidebar only shows what a user can open: Dashboard and Notifications. The host gauges are hidden for users, since they could only show "?".
+  - Fixed: with the sidebar off, the dashboard shrank to one narrow column.
+- **A bot that loses prio gets its own IP right away.** With "prio bots go direct" on, a bot that ABM put on a direct connection and that loses prio is moved back onto its reserved proxy straight away. Before, it waited until its next disconnect.
+  - **In the queue:** it is restarted onto its proxy at once. It has only just joined the normal queue, so it loses almost nothing.
+  - **In game:** its proxy is switched on live through the console. It keeps playing, and its next reconnect uses its own IP.
+  - **Faster checks:** the prio loss is acted on the first time it is seen, and the prio check runs every 30 seconds instead of 60.
+- **Your own proxies are recognised by their address too.** A bot set up with an own proxy server's raw address instead of its proxy name is now counted as using that IP. That IP is never handed to another bot, and the bot is never moved off it.
+
+## v4.0.14-test
+
+- **Two new text sizes: Bigger and HUGE.** The text size choice in Appearance now goes Compact · Normal · Large · **Bigger** · **HUGE**. It's in the users' 🎨 Appearance window and in the owner's Settings → Appearance.
+  - Bigger shows the whole dashboard at twice the normal size: text, buttons, cards and the top bar. HUGE shows it at three times the size.
+  - Pop-up windows keep their normal size, so the Appearance window always fits on screen and you can switch back.
+  - Large is unchanged, so nobody's current view changes.
+- **Pearl Stasis lists the bot's real pearls.** The Pearl Stasis page on the control surface now shows every pearl the bot keeps, grouped by player, with the coordinates and which pearl is each player's default.
+  - **▶ Load** pulls a pearl, **🗑** deletes one, and **＋** adds one. They use the bot's own `pp load`, `pp del` and `pp add` commands.
+  - The **▶ Load pearl** button at the top asks which player, then loads that player's default pearl (or their only pearl if they have no default).
+  - The **⤓ Drop** and **💾 Save** buttons were removed from Pearl Stasis. They never did anything.
+  - The header shows the real count, for example "10 pearls · 5 players · default “Base”".
+  - **Live configuration** now shows the bot's Auto load and Auto detect settings.
+  - Pearl coordinates are hidden too when you click 🙈 Mask coordinates.
+  - Bots without the per-player pearl list keep the old Pearl locations list.
+
+## v4.0.13-test
+
+- **Users pick their own look.** People who log in with a user account or a share link now get a **🎨 Appearance** button in the top bar. They can choose a theme, accent colour, font, text size and a background picture.
+  - It only changes their own view. The owner's look and other people's views stay the same.
+  - A user account keeps its choice on every device. A share link's choice is kept for everyone who uses that link.
+  - Until they pick something, they see the look the owner set in Settings → Appearance. Before this version they always saw the plain default look. **Reset to default** brings back the owner's look.
+  - The owner and admin users still set the shared look in Settings → Appearance.
+
+## v4.0.12-test
+
+- **Your own proxy pool, handed out before Webshare.** `settings.own_pool` lists your own proxies (host, port, login, label). ABM hands them out before any Webshare proxy: in live fixer replacements, the 2b2t prio policy, pre-start picks and ticket-bot deploys.
+  - A working own proxy beats even a faster Webshare one; a failing one goes last.
+  - They're written as SOCKS5 with their own login.
+  - They're never swapped away from a bot.
+  - They keep working when Webshare is down or empty.
+  - A proxy a bot already uses, under its pool name or as the server's raw address and port, isn't offered again, and neither is one a planned proxy points at.
+  - Several proxies on one server each get their own host name (for example through the hosts file), because ABM treats a host as one IP.
+
+## v4.0.11-test
+
+- **Your own proxies are never swapped.** List their hosts in `settings.route_rank.own_hosts`, for example a proxy server of your own. A bot on one of them is never moved to another proxy:
+  - the drop watch skips it;
+  - the live fixer leaves it alone, even if it looks dead;
+  - the prio policy always counts it as the bot's own proxy to go back to.
+
+  Instead, when such a bot keeps failing to connect through it, you get a `watchdog` alert. That means 3 failed attempts in 10 minutes while not connected, and not after a manual disconnect. The alert repeats at most hourly, and a second message says when the bot is connected again. The Route ping card shows "your own proxy — never swapped" on those bots.
+
+## v4.0.10-test
+
+- **Each bot card shows the Minecraft account it plays as** (⛏ under the bot's name), read from the bot's config. A bot that hasn't signed in yet says *no account signed in*.
+
+## v4.0.9-test
+
+- **Planned proxies.** A proxy can be planned for a bot (`settings.proxy_planned`), for example one of your own IPs. ABM puts it on at the first moment it costs the bot nothing:
+  - a stopped bot gets it written right away and uses it at its next start;
+  - a running bot that isn't connected is switched right away;
+  - a bot that was just dropped is switched while it's at the back of the queue anyway.
+
+  A bot in a queue or in game keeps waiting, and so does one you disconnected by hand. The **Live proxy fixer** card lists what's waiting and why, and what was switched. The drop watch leaves a bot with a planned proxy alone.
+
+## v4.0.8-test
+
+- **A bot's IP is only changed when it got kicked for something it couldn't avoid, and at most once per queue session.** ABM no longer restarts a bot that is connected (in a queue or in game) to change its proxy: the live fixer, the 2b2t prio policy and route ping now wait until it disconnects, so it never loses its place for a proxy change. A dead proxy still gets replaced as soon as the bot can't get back in.
+- **New: a new proxy right after a bot keeps getting dropped.** Some proxies pass every check (the login works, 2b2t answers, the ping is fine) and still cut the bot's connection every 15 to 45 minutes, so it never gets through the queue. ABM now reads each running 2b2t bot's console every minute, locally with no network. When a bot is dropped twice through the same proxy within 3 hours (connection reset, timed out or closed), it gets the best free proxy right after the drop, while it's at the back of the queue anyway. A drop that hit other bots at the same moment (2b2t or your internet) doesn't count, nor does one disconnect on its own, a disconnect by hand, a 2b2t restart, a rate limit or a refused proxy login. At most once an hour per bot, never while a player is on it. It's part of **Give a running bot a new proxy when it keeps getting dropped or can't connect** in **Proxies → Route ping to 2b2t**. See **[[Proxies]]** section 6.
+- **Route ping no longer changes a working IP just to get a better ping.** Bots still get the best free proxy whenever they need a new one, but a working proxy is no longer swapped at a start for being 25 ms slower, and a running bot is no longer restarted for a slow route. Both are still available with `settings.route_rank.speed_swaps`.
+- **2b2t prio policy: a stored proxy that is no longer on the Webshare account isn't turned back on.** When a bot loses prio, it goes back to its old proxy only if that proxy is still on one of the account's active plans. Otherwise it gets a fresh one, so it doesn't land on a cancelled plan's IP or another provider's.
+
+## v4.0.7-test
+
+- **One pool across Webshare plans (optional).** New switch in **Proxies → Live proxy fixer**: *Use every Webshare plan as one pool*. On, every active plan counts as one pool and a bot gets the best free IP of any plan type, Datacenter or Static Residential: in fixer replacements, the 2b2t prio policy, the pre-start route check, moves off a bad route and ticket-bot deploys. Off (the default), a bot only ever gets an IP of its own plan type, as before. See **[[Proxies]]** section 5.
+- **Route ping: new IPs are measured within the hour.** Each 15-minute check now also measures up to 8 never-measured IPs, so a new plan, or IPs Webshare just swapped, can be handed out on their real ping long before the next 6-hourly full check.
+
+## v4.0.6-test
+
+- **Route ping: every proxy's real route to 2b2t is measured, and bots get the best ones.** A Minecraft server-list ping is sent through each proxy (and over the direct line) and the round trip is timed, so ABM knows each proxy's ping to 2b2t and whether it gets through at all. Every proxy ABM hands out is now the best free one: live fixer replacements, the 2b2t prio policy, Webshare imports (**Best ping**, the new default), bulk assign (**Best ping · unique IP**) and ticket-bot deploys. A bot about to start is switched first if its proxy can't reach 2b2t, keeps failing, or is 25 ms+ slower than the best free one. A running bot is moved only off a clearly bad proxy (keeps failing while the bot can't connect, or 150 ms+ when a free one does under half), one bot per 15 minutes, never while a player is on it. A refused login where Webshare lists another one keeps the bot's IP and switches it to Webshare's login. Bot cards show their route ping; **Proxies → Route ping to 2b2t** shows the direct line, the pool and every bot's route. All proxies are checked every 6 hours and the ones in use every 15 minutes, about 13 KB each. See **[[Proxies]]** section 6.
+- **Live proxy fixer:** a replacement is never a proxy that another part of ABM handed out moments earlier.
+
+## v4.0.5-test
+
+- **Bots no longer drop out of the manager after a restart (Windows).** The old helper could exit a moment after its replacement started and delete the new helper's pid file, leaving a live bot shown as stopped or crashed, unreachable by Stop, and open to a second copy being started on top of it. Stop now waits for the helper to exit, a helper only removes its own pid file, a slow helper is no longer treated as dead, and a bot that has lost its pid file is found again automatically.
+- **Dashboard connection state now comes from the bot's real network connection.** Whether a bot is connected is read from the operating system's socket table, and the console is only used to tell queue from in-game. This fixes connected bots showing Offline, in-game bots stuck on an old queue position, and disconnected bots still showing Online. Bots retrying now show **Reconnecting…**, with the reason if their proxy is refusing them. Dashboard polls can no longer overlap and repaint older data.
+- **The live proxy fixer now tests the proxy login.** A proxy with an open port and a dead login used to count as healthy. Each active proxy now gets a real login attempt on every sweep, and a refused login gets the proxy replaced. All active Webshare plans are listed, and a replacement stays on the bot's plan type: Static Residential bots stay on Static Residential, and nothing moves onto it by itself.
+- **A restart no longer leaves a connected bot offline.** Bots with `autoConnect` off are told to `connect` again once the restart finishes, if they were connected before it.
+
+## v4.0.4-test
+
+- **Live proxy fixer.** Dead proxy IPs are now found and replaced automatically instead of waiting for someone to notice a bot sitting offline. A free console check every 5 minutes (no network) watches running bots for proxy errors; a Webshare list check runs about once an hour (roughly one small API request per 100 proxies in the plan) or sooner — never more than every 10 minutes — when a bot reports a *new* proxy error. A proxy is only replaced when it is actually dead (Webshare marks it invalid, or it is unreachable, or it is unlisted *and* erroring); the replacement is a valid proxy from the same plan that no other bot holds, preferring the old proxy's country, and a running bot is restarted so it comes back on the new IP. Dormant bots are never touched, a bot is never fixed twice within 15 minutes, and at most 10 are replaced per pass. Turn it on in **Proxies → Live proxy fixer**, or `abm proxyfix enable`; `abm proxyfix dryrun` shows what it would do without changing anything.
+- The proxy-error scan now works on any platform (it asked tmux directly before).
+
+## v4.0.3-test
+
+- **Webshare import now distinguishes Static Residential (ISP) plans from shared Datacenter plans.** A Webshare account can hold more than one plan at once, and the raw `/proxy/list/` API silently returns the shared datacenter pool if no plan is specified — no error, just the wrong IPs, which are exactly what anti-bot systems on most game servers flag. The **🌐 Proxies** dashboard's Import-from-Webshare panel gets a new **Plan type** card: toggle Static Residential / Datacenter / Custom plan ID, **Refresh plans** to pull the account's live plan list (id, subtype, proxy count, status) via Webshare's `/subscription/plan/` endpoint, and the matching active plan is auto-selected for both **Count** and **Import & assign**. New CLI: `abm webshare plans`.
+
+## v4.0.2-test
+
+- **Each new bot gets its own client port.** Deploy picks a random free port from 25600–29999 instead of the proxy's default 25565, checked against every bot's configured ports and anything already listening. A port you already customized is kept if it's free.
+
+## v4.0.1-test
+
+- **Add Plugin.** A button on a bot's Console tab installs a plugin from a `.jar` link using the proxy's own `plugin download` command, then restarts the bot only if the download succeeded.
+
+## v4.0.0
 
 Consolidates everything below since v3.21.1 (most of it previously unreleased) plus a new
 notification system that makes Discord fully optional, not just "no longer required."
