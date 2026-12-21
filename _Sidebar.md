@@ -6,6 +6,7 @@
 - [[Control Surface]]
 - [[AutoCrafter]]
 - [[Builder]]
+- [[Rename and Bundles]]
 - [[Proxies]]
 - [[Notifications]]
 - [[Configuration]]

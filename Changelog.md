@@ -2,6 +2,14 @@
 
 Downloads are on the [Releases page](https://github.com/aquariusnetwork9/Aquarius-Bot-Manager/releases). Your version shows in the dashboard header.
 
+## Next release (on the dev branch)
+
+**Rename and Bundles** ([guide](Rename-and-Bundles)) — new 🏷 Rename / Bundles tab in the live viewer
+- **Renamer**: turn it on or off, add rename rules for one item, all shulker boxes or every item, set the input and output chests, a stop-after count, XP bottle use, free slots and pace.
+- **BundleMaker**: turn it on or off, choose crafting, packing, bundles per holder, a dye colour and whether to pack coloured bundles, and set the leather, string, dye and output chests for automatic runs.
+- Both show the bot's live status and replies. New **Renamer** and **BundleMaker** user permissions.
+- Needs an AquariusProxy version with the Renamer and BundleMaker modules.
+
 ## v4.1.1 (latest)
 
 **Schematic Builder** ([guide](Builder)) — new 🏗 Builder tab in the live viewer
