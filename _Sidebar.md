@@ -7,6 +7,7 @@
 - [[AutoCrafter]]
 - [[Builder]]
 - [[Rename and Bundles]]
+- [[Cam Wall]]
 - [[Proxies]]
 - [[Notifications]]
 - [[Configuration]]

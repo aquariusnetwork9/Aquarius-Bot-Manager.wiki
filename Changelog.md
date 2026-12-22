@@ -4,6 +4,14 @@ Downloads are on the [Releases page](https://github.com/aquariusnetwork9/Aquariu
 
 ## Next release (on the dev branch)
 
+**Cam Wall** ([guide](Cam-Wall)) — new page with several bots' live 3D views in a grid, like a wall of security cameras
+- Grid from 1 × 1 to 4 × 4. Pick a bot for each slot and drag cameras to swap places.
+- Each camera turns and zooms like the POV tab, with 1st person, 3rd person and orbit, and can be made to fill the wall.
+- Overlays you can turn on or off one by one: bot name, in-game name, coordinates, dimension, health and food, connection status and a clock.
+- Shows why a camera has no picture: offline, not connected, in queue (with the position), no signal or no 3D view.
+- Saved layouts, view distance, frame rate, entities on or off, hidden top bar and full screen.
+- Open from the sidebar, the header, the Client theme tabs or the command palette. Guests and other users see only their own bots.
+
 **Rename and Bundles** ([guide](Rename-and-Bundles)) — new 🏷 Rename / Bundles tab in the live viewer
 - **Renamer**: turn it on or off, add rename rules for one item, all shulker boxes or every item, set the input and output chests, a stop-after count, XP bottle use, free slots and pace.
 - **BundleMaker**: turn it on or off, choose crafting, packing, bundles per holder, a dye colour and whether to pack coloured bundles, and set the leather, string, dye and output chests for automatic runs.
