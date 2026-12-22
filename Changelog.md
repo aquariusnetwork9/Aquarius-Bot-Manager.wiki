@@ -10,6 +10,9 @@ Downloads are on the [Releases page](https://github.com/aquariusnetwork9/Aquariu
 - Both show the bot's live status and replies. New **Renamer** and **BundleMaker** user permissions.
 - Needs an AquariusProxy version with the Renamer and BundleMaker modules.
 
+**Crafter tab** ([guide](AutoCrafter#recolouring-shulker-boxes))
+- New **Recolour shulker boxes** target: dye every shulker box in the nearby chests one colour, or a set number. Contents and names are kept, and missing dye is crafted from flowers. Needs an AquariusProxy version with shulker recolouring.
+
 ## v4.1.1 (latest)
 
 **Schematic Builder** ([guide](Builder)) — new 🏗 Builder tab in the live viewer
