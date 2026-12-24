@@ -8,6 +8,7 @@
 - [[Builder]]
 - [[Rename and Bundles]]
 - [[Cam Wall]]
+- [[Discord]]
 - [[Proxies]]
 - [[Notifications]]
 - [[Configuration]]

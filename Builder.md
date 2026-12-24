@@ -74,7 +74,7 @@ Settings:
 - **Shulkers carried per trip**, **Take from loose chest stacks**, **Take from shulkers** and **Ender chest overflow**.
 - **Search radius**: how far it looks for chests when no storage area is set.
 
-Next release (needs the next AquariusProxy version):
+New in v4.2 (needs AquariusProxy 6.1):
 
 - **Fast placing**: plain blocks go down several at a time, about three times faster.
 - **Pause after each block**: for blocks placed one at a time. Lower is faster.
@@ -87,7 +87,7 @@ Next release (needs the next AquariusProxy version):
 
 ## Convert, split and build with several bots
 
-Next release (needs the next AquariusProxy version).
+New in v4.2. Needs AquariusProxy 6.1.
 
 - **Convert selected**: saves a copy of the selected file as .litematic, .schem or .nbt.
 - **Split selected**: cuts a huge build into parts that several bots can share. Set the blocks per part (about 3,000 to 6,000 works well). You can leave out natural terrain, list extra blocks to leave out, or split only an area. **Progress** shows how far it got.
