@@ -21,6 +21,11 @@ Downloads are on the [Releases page](https://github.com/aquariusnetwork9/Aquariu
 **Crafter tab** ([guide](AutoCrafter#recolouring-shulker-boxes))
 - New **Recolour shulker boxes** target: dye every shulker box in the nearby chests one colour, or a set number. Contents and names are kept, and missing dye is crafted from flowers. Needs an AquariusProxy version with shulker recolouring.
 
+**Builder tab** ([guide](Builder#convert-split-and-build-with-several-bots))
+- **Convert** a schematic to .litematic, .schem or .nbt, and **split** a huge one into parts that several bots build together. Series controls show who builds which part, count the materials and reset the parts. Fleet name and a shared schematics folder.
+- New settings: fast placing, pause after each block, elytra flying and when to fly, taking just what's needed at the storage, handing back half-used shulkers, crafting what runs out, extra shulkers for the ender chest, and a material check.
+- All of these need the next AquariusProxy version.
+
 ## v4.1.1 (latest)
 
 **Schematic Builder** ([guide](Builder)) — new 🏗 Builder tab in the live viewer
